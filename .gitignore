@@ -1,0 +1,23 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude/worktrees/
+
+# Serena
+.serena/memories/
+.serena/cache/
+.serena/logs/
+
+# Misc
+.env
+.env.local
+
