@@ -18,10 +18,36 @@ takt --task "/kiro:spec-impl 7-card-stud-webapp 1"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 2"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 3"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 4"
-takt --task "/kiro:spec-impl 7-card-stud-webapp 5"
 
-takt --task "/kiro:spec-impl 7-card-stud-webapp 6"
-takt --task "/kiro:spec-impl 7-card-stud-webapp 7"
-takt --task "/kiro:spec-impl 7-card-stud-webapp 8"
+takt add "/kiro:spec-impl 7-card-stud-webapp 5"
+takt list
+takt run
+
+takt add "/kiro:spec-impl 7-card-stud-webapp 6"
+takt run
+
+作業ファイルが取り込まれていないので対応したい。
+~/Documents/workspaces/takt-worktrees/20260314T0402-kiro-spec-impl-7-card-stud-web/
+~/Documents/workspaces/takt-worktrees/20260314T0415-kiro-spec-impl-7-card-stud-web/
+~/Documents/workspaces/takt-worktrees/20260314T0417-kiro-spec-impl-7-card-stud-web/
+~/Documents/workspaces/takt-worktrees/20260314T0609-kiro-spec-impl-7-card-stud-web/
+に作られた修正を 7-card-stud-webapp ブランチに取り込みたい。
+カレントディレクトリの、takt/20260314T0443-kiro-spec-impl-7-card-stud-web ブランチの修正も取り込みたい。
+
+やり直した方がいいか。
+
+
+takt --task "/kiro:spec-impl 7-card-stud-webapp 1"
+takt --task "/kiro:spec-impl 7-card-stud-webapp 2"
+
+takt --task "/kiro:spec-impl 7-card-stud-webapp 3"
+takt --task "/kiro:spec-impl 7-card-stud-webapp 4"
+takt --task "/kiro:spec-impl 8-card-stud-webapp 5"
+takt --task "/kiro:spec-impl 8-card-stud-webapp 6"
+takt --task "/kiro:spec-impl 8-card-stud-webapp 7"
+takt --task "/kiro:spec-impl 8-card-stud-webapp 8"
+
+
+
 
 
