@@ -16,10 +16,10 @@ npx cc-sdd@latest --lang ja
 
 takt --task "/kiro:spec-impl 7-card-stud-webapp 1"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 2"
-
 takt --task "/kiro:spec-impl 7-card-stud-webapp 3"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 4"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 5"
+
 takt --task "/kiro:spec-impl 7-card-stud-webapp 6"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 7"
 takt --task "/kiro:spec-impl 7-card-stud-webapp 8"
