@@ -1,5 +1,9 @@
 import { dealInitialCards } from './deal';
 import type { RoundConfig } from './deal';
+import {
+  PLAYER_FOLDED,
+  CPU_FOLDED,
+} from './gameState';
 import type {
   GameState,
   PlayerAction,
@@ -61,7 +65,7 @@ function applyFold(
   config: EngineConfig,
 ): GameState {
   const handDescription =
-    foldedBy === 'player' ? 'Player folded' : 'CPU folded';
+    foldedBy === 'player' ? PLAYER_FOLDED : CPU_FOLDED;
   const roundResult: RoundResult = {
     winner: 'fold',
     handDescription,

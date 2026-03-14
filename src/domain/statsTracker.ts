@@ -1,3 +1,4 @@
+import { isPlayerWin } from './gameState';
 import type { RoundResult } from './gameState';
 
 export type Stats = {
@@ -7,8 +8,6 @@ export type Stats = {
   readonly winRate: number;
 };
 
-const CPU_FOLDED = 'CPU folded';
-
 export type StatsTracker = {
   readonly recordResult: (result: RoundResult) => void;
   readonly getStats: () => Stats;
@@ -17,13 +16,6 @@ export type StatsTracker = {
 export function createStatsTracker(): StatsTracker {
   let wins = 0;
   let losses = 0;
-
-  function isPlayerWin(result: RoundResult): boolean {
-    if (result.winner === 'player') return true;
-    if (result.winner === 'fold' && result.handDescription === CPU_FOLDED)
-      return true;
-    return false;
-  }
 
   function recordResult(result: RoundResult): void {
     if (isPlayerWin(result)) {

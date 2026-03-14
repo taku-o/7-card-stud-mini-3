@@ -1,0 +1,190 @@
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+    'Helvetica Neue', Arial, sans-serif;
+  --color-bg: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #86868b;
+  --color-accent: #007aff;
+  --color-accent-hover: #0056b3;
+  --color-accent-active: #004494;
+  --color-danger: #ff3b30;
+  --color-success: #34c759;
+  --color-card-red: #ff3b30;
+  --color-card-black: #1d1d1f;
+  --radius-card: 8px;
+  --radius-button: 12px;
+  --radius-panel: 16px;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-lg);
+}
+
+#app {
+  max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.cpu-area,
+.board-area,
+.player-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.hand,
+.board {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.card {
+  width: 56px;
+  height: 80px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.card-red {
+  color: var(--color-card-red);
+}
+
+.card-black {
+  color: var(--color-card-black);
+}
+
+.card-facedown {
+  background: linear-gradient(135deg, var(--color-accent), #5856d6);
+  color: transparent;
+}
+
+.info-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-md);
+  justify-content: center;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  padding: var(--spacing-md);
+}
+
+.info-area span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.stats-panel {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  padding: var(--spacing-md);
+  text-align: center;
+}
+
+.stats-panel span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.actions-area {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+}
+
+button {
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 600;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: none;
+  border-radius: var(--radius-button);
+  background-color: var(--color-accent);
+  color: var(--color-surface);
+  cursor: pointer;
+  box-shadow: var(--shadow-button);
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+button:hover {
+  background-color: var(--color-accent-hover);
+}
+
+button:active {
+  background-color: var(--color-accent-active);
+  transform: scale(0.97);
+}
+
+button:disabled {
+  background-color: var(--color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+.message-area {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cpu-thinking {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.cpu-action {
+  font-weight: 500;
+}
+
+.round-result {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.reload-notice {
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}

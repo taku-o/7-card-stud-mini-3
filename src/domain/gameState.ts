@@ -10,6 +10,16 @@ export type RoundResult = {
   readonly chipDelta: number;
 };
 
+export const PLAYER_FOLDED = 'Player folded';
+export const CPU_FOLDED = 'CPU folded';
+
+export function isPlayerWin(result: RoundResult): boolean {
+  if (result.winner === 'player') return true;
+  if (result.winner === 'fold' && result.handDescription === CPU_FOLDED)
+    return true;
+  return false;
+}
+
 export type GameState = {
   readonly playerHand: readonly Card[];
   readonly cpuHand: readonly Card[];
