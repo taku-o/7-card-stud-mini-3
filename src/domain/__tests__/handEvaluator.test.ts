@@ -718,6 +718,150 @@ describe('handEvaluator', () => {
         expect(result).toBeGreaterThan(0);
       });
 
+      it('should compare fourOfAKind hands by quad rank then kicker', () => {
+        // Given: 9のフォーカード vs 5のフォーカード
+        const handA = cards(
+          ['hearts', '9'],
+          ['diamonds', '9'],
+          ['clubs', '9'],
+          ['spades', '9'],
+          ['hearts', '2'],
+        );
+        const handB = cards(
+          ['hearts', '5'],
+          ['diamonds', '5'],
+          ['clubs', '5'],
+          ['spades', '5'],
+          ['hearts', 'A'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBeGreaterThan(0);
+      });
+
+      it('should compare fourOfAKind hands by kicker when quad rank is same', () => {
+        // Given: 同じ9のフォーカードだがキッカーが異なる
+        const handA = cards(
+          ['hearts', '9'],
+          ['diamonds', '9'],
+          ['clubs', '9'],
+          ['spades', '9'],
+          ['hearts', 'A'],
+        );
+        const handB = cards(
+          ['hearts', '9'],
+          ['diamonds', '9'],
+          ['clubs', '9'],
+          ['spades', '9'],
+          ['hearts', 'K'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBeGreaterThan(0);
+      });
+
+      it('should compare threeOfAKind hands by trips rank then kickers', () => {
+        // Given: Kのスリーカード vs Qのスリーカード
+        const handA = cards(
+          ['hearts', 'K'],
+          ['diamonds', 'K'],
+          ['clubs', 'K'],
+          ['spades', '3'],
+          ['hearts', '2'],
+        );
+        const handB = cards(
+          ['hearts', 'Q'],
+          ['diamonds', 'Q'],
+          ['clubs', 'Q'],
+          ['spades', 'A'],
+          ['hearts', 'J'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBeGreaterThan(0);
+      });
+
+      it('should compare threeOfAKind hands by kicker when trips rank is same', () => {
+        // Given: 同じ7のスリーカードだがキッカーが異なる
+        const handA = cards(
+          ['hearts', '7'],
+          ['diamonds', '7'],
+          ['clubs', '7'],
+          ['spades', 'A'],
+          ['hearts', '5'],
+        );
+        const handB = cards(
+          ['hearts', '7'],
+          ['diamonds', '7'],
+          ['clubs', '7'],
+          ['spades', 'K'],
+          ['hearts', '5'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBeGreaterThan(0);
+      });
+
+      it('should compare straightFlush hands by high card', () => {
+        // Given: 9-highストレートフラッシュ vs 7-highストレートフラッシュ
+        const handA = cards(
+          ['spades', '5'],
+          ['spades', '6'],
+          ['spades', '7'],
+          ['spades', '8'],
+          ['spades', '9'],
+        );
+        const handB = cards(
+          ['hearts', '3'],
+          ['hearts', '4'],
+          ['hearts', '5'],
+          ['hearts', '6'],
+          ['hearts', '7'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBeGreaterThan(0);
+      });
+
+      it('should rank wheel straightFlush lower than normal straightFlush', () => {
+        // Given: A-2-3-4-5ストレートフラッシュ（wheel） vs 2-3-4-5-6ストレートフラッシュ
+        const wheel = cards(
+          ['spades', 'A'],
+          ['spades', '2'],
+          ['spades', '3'],
+          ['spades', '4'],
+          ['spades', '5'],
+        );
+        const sixHigh = cards(
+          ['hearts', '2'],
+          ['hearts', '3'],
+          ['hearts', '4'],
+          ['hearts', '5'],
+          ['hearts', '6'],
+        );
+
+        // When
+        const result = compare(wheel, sixHigh);
+
+        // Then
+        expect(result).toBeLessThan(0);
+      });
+
       it('should compare flush hands by highest card descending', () => {
         // Given
         const handA = cards(
@@ -759,6 +903,78 @@ describe('handEvaluator', () => {
           ['diamonds', 'Q'],
           ['diamonds', 'J'],
           ['diamonds', '9'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBe(0);
+      });
+
+      it('should return 0 for identical twoPair hands', () => {
+        // Given
+        const handA = cards(
+          ['hearts', 'A'],
+          ['diamonds', 'A'],
+          ['clubs', '5'],
+          ['spades', '5'],
+          ['hearts', '9'],
+        );
+        const handB = cards(
+          ['clubs', 'A'],
+          ['spades', 'A'],
+          ['hearts', '5'],
+          ['diamonds', '5'],
+          ['clubs', '9'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBe(0);
+      });
+
+      it('should return 0 for identical straight hands', () => {
+        // Given
+        const handA = cards(
+          ['hearts', '5'],
+          ['diamonds', '6'],
+          ['clubs', '7'],
+          ['spades', '8'],
+          ['hearts', '9'],
+        );
+        const handB = cards(
+          ['clubs', '5'],
+          ['spades', '6'],
+          ['hearts', '7'],
+          ['diamonds', '8'],
+          ['clubs', '9'],
+        );
+
+        // When
+        const result = compare(handA, handB);
+
+        // Then
+        expect(result).toBe(0);
+      });
+
+      it('should return 0 for identical fourOfAKind hands', () => {
+        // Given
+        const handA = cards(
+          ['hearts', '9'],
+          ['diamonds', '9'],
+          ['clubs', '9'],
+          ['spades', '9'],
+          ['hearts', 'K'],
+        );
+        const handB = cards(
+          ['hearts', '9'],
+          ['diamonds', '9'],
+          ['clubs', '9'],
+          ['spades', '9'],
+          ['diamonds', 'K'],
         );
 
         // When
@@ -902,6 +1118,137 @@ describe('handEvaluator', () => {
         expect(result.rank).toBe('twoPair');
         expect(result.cards).toHaveLength(5);
       });
+    });
+  });
+
+  describe('findBestHand タイブレーカー境界', () => {
+    it('should distinguish fullHouse by pair rank when three-of-a-kind rank is same', () => {
+      // Given: 同じスリーカード（K）だがペアが異なるフルハウス同士
+      const handA = cards(
+        ['hearts', 'K'],
+        ['diamonds', 'K'],
+        ['clubs', 'K'],
+        ['spades', 'Q'],
+        ['hearts', 'Q'],
+        ['diamonds', '3'],
+        ['clubs', '2'],
+      );
+      const handB = cards(
+        ['hearts', 'K'],
+        ['diamonds', 'K'],
+        ['clubs', 'K'],
+        ['spades', '4'],
+        ['hearts', '4'],
+        ['diamonds', '9'],
+        ['clubs', '7'],
+      );
+
+      // When
+      const bestA = findBestHand(handA);
+      const bestB = findBestHand(handB);
+      const result = compare(bestA.cards, bestB.cards);
+
+      // Then
+      expect(bestA.rank).toBe('fullHouse');
+      expect(bestB.rank).toBe('fullHouse');
+      expect(result).toBeGreaterThan(0);
+    });
+
+    it('should distinguish twoPair by kicker when both pairs are same rank', () => {
+      // Given: 同じツーペア（A-5）だがキッカーが異なる
+      const handA = cards(
+        ['hearts', 'A'],
+        ['diamonds', 'A'],
+        ['clubs', '5'],
+        ['spades', '5'],
+        ['hearts', 'K'],
+        ['diamonds', '3'],
+        ['clubs', '2'],
+      );
+      const handB = cards(
+        ['clubs', 'A'],
+        ['spades', 'A'],
+        ['hearts', '5'],
+        ['diamonds', '5'],
+        ['clubs', '9'],
+        ['spades', '3'],
+        ['hearts', '2'],
+      );
+
+      // When
+      const bestA = findBestHand(handA);
+      const bestB = findBestHand(handB);
+      const result = compare(bestA.cards, bestB.cards);
+
+      // Then
+      expect(bestA.rank).toBe('twoPair');
+      expect(bestB.rank).toBe('twoPair');
+      expect(result).toBeGreaterThan(0);
+    });
+
+    it('should return consistent results from findBestHand across multiple calls', () => {
+      // Given: 同じ10枚のカード
+      const tenCards = cards(
+        ['hearts', '9'],
+        ['diamonds', '9'],
+        ['clubs', '7'],
+        ['spades', '7'],
+        ['hearts', 'A'],
+        ['diamonds', '3'],
+        ['clubs', '5'],
+        ['spades', '2'],
+        ['hearts', '4'],
+        ['diamonds', '10'],
+      );
+
+      // When
+      const result1 = findBestHand(tenCards);
+      const result2 = findBestHand(tenCards);
+
+      // Then
+      expect(result1.rank).toBe(result2.rank);
+      expect(result1.rankValue).toBe(result2.rankValue);
+      expect(result1.tiebreakers).toEqual(result2.tiebreakers);
+    });
+  });
+
+  describe('findBestHand エラー', () => {
+    it('should throw when given fewer than 5 cards', () => {
+      // Given
+      const fourCards = cards(
+        ['hearts', '2'],
+        ['diamonds', '5'],
+        ['clubs', '9'],
+        ['spades', 'J'],
+      );
+
+      // When / Then
+      expect(() => findBestHand(fourCards)).toThrow();
+    });
+
+    it('should throw when given 3 cards', () => {
+      // Given
+      const threeCards = cards(
+        ['hearts', '2'],
+        ['diamonds', '5'],
+        ['clubs', '9'],
+      );
+
+      // When / Then
+      expect(() => findBestHand(threeCards)).toThrow();
+    });
+
+    it('should throw when given 1 card', () => {
+      // Given
+      const oneCard = cards(['hearts', 'A']);
+
+      // When / Then
+      expect(() => findBestHand(oneCard)).toThrow();
+    });
+
+    it('should throw when given 0 cards', () => {
+      // When / Then
+      expect(() => findBestHand([])).toThrow();
     });
   });
 

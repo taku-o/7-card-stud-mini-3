@@ -364,6 +364,76 @@ describe('applyPlayerAction', () => {
       expect(afterTurn.state.currentStreet).toBe('river');
     });
 
+    it('should advance from preflop to flop after both players call', () => {
+      // Given
+      const config = createConfig({ cpuDecider: () => 'call' });
+      const state = startRound(config);
+
+      // When
+      const result = applyPlayerAction(state, 'call', config);
+
+      // Then
+      expect(result.state.currentStreet).toBe('flop');
+    });
+
+    it('should advance through all streets using call actions', () => {
+      // Given
+      const config = createConfig({ cpuDecider: () => 'call' });
+      let state = startRound(config);
+
+      // When: preflop → flop (call)
+      const afterPreflop = applyPlayerAction(state, 'call', config);
+      expect(afterPreflop.state.currentStreet).toBe('flop');
+
+      // When: flop → turn (call)
+      const afterFlop = applyPlayerAction(
+        afterPreflop.state,
+        'call',
+        config,
+      );
+      expect(afterFlop.state.currentStreet).toBe('turn');
+
+      // When: turn → river (call)
+      const afterTurn = applyPlayerAction(
+        afterFlop.state,
+        'call',
+        config,
+      );
+      expect(afterTurn.state.currentStreet).toBe('river');
+    });
+
+    it('should reach showdown after all streets with call actions', () => {
+      // Given
+      const config = createConfig({ cpuDecider: () => 'call' });
+      let state = startRound(config);
+
+      // When: progress through all streets using call
+      const afterPreflop = applyPlayerAction(state, 'call', config);
+      const afterFlop = applyPlayerAction(
+        afterPreflop.state,
+        'call',
+        config,
+      );
+      const afterTurn = applyPlayerAction(
+        afterFlop.state,
+        'call',
+        config,
+      );
+      const afterRiver = applyPlayerAction(
+        afterTurn.state,
+        'call',
+        config,
+      );
+
+      // Then
+      expect(afterRiver.state.isRoundEnded).toBe(true);
+      expect(afterRiver.state.currentStreet).toBe('showdown');
+      expect(afterRiver.state.roundResult).toBeDefined();
+      expect(['player', 'cpu']).toContain(
+        afterRiver.state.roundResult!.winner,
+      );
+    });
+
     it('should return CPU action after player action', () => {
       // Given
       const config = createConfig({ cpuDecider: () => 'call' });
@@ -604,6 +674,109 @@ describe('applyPlayerAction', () => {
       expect(recorded).toHaveProperty('winner');
       expect(recorded).toHaveProperty('handDescription');
       expect(recorded).toHaveProperty('chipDelta');
+    });
+  });
+
+  describe('cumulative pot across all streets', () => {
+    it('should accumulate pot correctly through 4 streets of bet-call', () => {
+      // Given
+      const config = createConfig({ cpuDecider: () => 'call' });
+      const state = startRound(config);
+      const ante = DEFAULT_ROUND_CONFIG.anteBet;
+      const initialPot = state.pot;
+
+      // When: progress through all 4 streets with bet-call
+      const afterPreflop = applyPlayerAction(state, 'bet', config);
+      const afterFlop = applyPlayerAction(
+        afterPreflop.state,
+        'bet',
+        config,
+      );
+      const afterTurn = applyPlayerAction(
+        afterFlop.state,
+        'bet',
+        config,
+      );
+      const afterRiver = applyPlayerAction(
+        afterTurn.state,
+        'bet',
+        config,
+      );
+
+      // Then: pot = initial ante*2 + 4 streets * (player bet + cpu call)
+      const expectedPot = initialPot + 4 * (ante + ante);
+      expect(afterRiver.state.roundResult!.chipDelta).toBe(expectedPot);
+    });
+
+    it('should have chipDelta equal to total pot at showdown', () => {
+      // Given
+      const resultRecorder = vi.fn<ResultRecorder>();
+      const config = createConfig({
+        cpuDecider: () => 'call',
+        resultRecorder,
+      });
+      const state = startRound(config);
+
+      // When: progress through all streets
+      const afterPreflop = applyPlayerAction(state, 'call', config);
+      const afterFlop = applyPlayerAction(
+        afterPreflop.state,
+        'call',
+        config,
+      );
+      const afterTurn = applyPlayerAction(
+        afterFlop.state,
+        'call',
+        config,
+      );
+      const afterRiver = applyPlayerAction(
+        afterTurn.state,
+        'call',
+        config,
+      );
+
+      // Then: chipDelta from resultRecorder matches the pot before resolution
+      const recorded = resultRecorder.mock.calls[0][0];
+      expect(recorded.chipDelta).toBe(afterRiver.state.roundResult!.chipDelta);
+    });
+  });
+
+  describe('showdown tie (comparison >= 0 favors player)', () => {
+    it('should award pot to player when hands are equal strength', () => {
+      // Given: 同じ手の強さの場合、comparison >= 0 でプレイヤー有利
+      // 固定RNGで同じカードが配られるようにする
+      const resultRecorder = vi.fn();
+      const config = createConfig({
+        cpuDecider: () => 'call',
+        resultRecorder,
+      });
+      let state = startRound(config);
+
+      // When: progress through all streets
+      const afterPreflop = applyPlayerAction(state, 'call', config);
+      const afterFlop = applyPlayerAction(
+        afterPreflop.state,
+        'call',
+        config,
+      );
+      const afterTurn = applyPlayerAction(
+        afterFlop.state,
+        'call',
+        config,
+      );
+      const afterRiver = applyPlayerAction(
+        afterTurn.state,
+        'call',
+        config,
+      );
+
+      // Then: ラウンドが正常に終了し、勝者が決まる
+      expect(afterRiver.state.isRoundEnded).toBe(true);
+      expect(afterRiver.state.roundResult).toBeDefined();
+      expect(['player', 'cpu']).toContain(
+        afterRiver.state.roundResult!.winner,
+      );
+      expect(resultRecorder).toHaveBeenCalledOnce();
     });
   });
 

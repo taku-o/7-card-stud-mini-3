@@ -23,6 +23,10 @@ node_modules/
 .serena/cache/
 .serena/logs/
 
+# Playwright
+test-results/
+playwright-report/
+
 # Misc
 .env
 .env.local

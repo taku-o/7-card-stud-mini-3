@@ -418,6 +418,166 @@ describe('createCpuDecider', () => {
     });
   });
 
+  describe('aggressiveness boundary behavior', () => {
+    it('should fold more often with aggressiveness=0 and weak hand than aggressiveness=0.5', () => {
+      // Given
+      const minAggr: CpuStrategyOptions = { aggressiveness: 0 };
+      const midAggr: CpuStrategyOptions = { aggressiveness: 0.5 };
+      const rngValues = Array.from({ length: 100 }, (_, i) => i / 100);
+      const state = createGameState({
+        cpuHand: WEAK_HAND,
+        currentStreet: 'flop',
+      });
+
+      // When
+      let minFoldCount = 0;
+      let midFoldCount = 0;
+      for (const v of rngValues) {
+        const minDecider = createCpuDecider(minAggr, createFixedRng(v));
+        if (minDecider(state) === 'fold') minFoldCount++;
+        const midDecider = createCpuDecider(midAggr, createFixedRng(v));
+        if (midDecider(state) === 'fold') midFoldCount++;
+      }
+
+      // Then
+      expect(minFoldCount).toBeGreaterThan(midFoldCount);
+    });
+
+    it('should bet more often with aggressiveness=1 and strong hand than aggressiveness=0.5', () => {
+      // Given
+      const maxAggr: CpuStrategyOptions = { aggressiveness: 1 };
+      const midAggr: CpuStrategyOptions = { aggressiveness: 0.5 };
+      const rngValues = Array.from({ length: 100 }, (_, i) => i / 100);
+      const state = createGameState({
+        cpuHand: STRONG_HAND,
+        currentStreet: 'flop',
+      });
+
+      // When
+      let maxBetCount = 0;
+      let midBetCount = 0;
+      for (const v of rngValues) {
+        const maxDecider = createCpuDecider(maxAggr, createFixedRng(v));
+        if (maxDecider(state) === 'bet') maxBetCount++;
+        const midDecider = createCpuDecider(midAggr, createFixedRng(v));
+        if (midDecider(state) === 'bet') midBetCount++;
+      }
+
+      // Then
+      expect(maxBetCount).toBeGreaterThanOrEqual(midBetCount);
+    });
+
+    it('should still produce valid actions with aggressiveness=0', () => {
+      // Given
+      const options: CpuStrategyOptions = { aggressiveness: 0 };
+      const rngValues = Array.from({ length: 100 }, (_, i) => i / 100);
+      const state = createGameState({
+        cpuHand: MEDIUM_HAND,
+        currentStreet: 'flop',
+      });
+
+      // When
+      const actions: PlayerAction[] = [];
+      for (const v of rngValues) {
+        const decider = createCpuDecider(options, createFixedRng(v));
+        actions.push(decider(state));
+      }
+
+      // Then: all actions are valid
+      for (const action of actions) {
+        expect(['bet', 'call', 'fold']).toContain(action);
+      }
+    });
+
+    it('should still produce valid actions with aggressiveness=1', () => {
+      // Given
+      const options: CpuStrategyOptions = { aggressiveness: 1 };
+      const rngValues = Array.from({ length: 100 }, (_, i) => i / 100);
+      const state = createGameState({
+        cpuHand: MEDIUM_HAND,
+        currentStreet: 'flop',
+      });
+
+      // When
+      const actions: PlayerAction[] = [];
+      for (const v of rngValues) {
+        const decider = createCpuDecider(options, createFixedRng(v));
+        actions.push(decider(state));
+      }
+
+      // Then: all actions are valid
+      for (const action of actions) {
+        expect(['bet', 'call', 'fold']).toContain(action);
+      }
+    });
+  });
+
+  describe('turn street behavior', () => {
+    it('should produce different action distributions for turn vs flop with same hand', () => {
+      // Given
+      const options: CpuStrategyOptions = { aggressiveness: 0.5 };
+      const rngValues = Array.from({ length: 100 }, (_, i) => i / 100);
+
+      // When
+      const flopActions: PlayerAction[] = [];
+      const turnActions: PlayerAction[] = [];
+      for (const v of rngValues) {
+        const flopDecider = createCpuDecider(options, createFixedRng(v));
+        flopActions.push(
+          flopDecider(
+            createGameState({
+              cpuHand: MEDIUM_HAND,
+              currentStreet: 'flop',
+            }),
+          ),
+        );
+
+        const turnDecider = createCpuDecider(options, createFixedRng(v));
+        turnActions.push(
+          turnDecider(
+            createGameState({
+              cpuHand: MEDIUM_HAND,
+              currentStreet: 'turn',
+            }),
+          ),
+        );
+      }
+
+      // Then
+      const flopBets = flopActions.filter((a) => a === 'bet').length;
+      const turnBets = turnActions.filter((a) => a === 'bet').length;
+      expect(flopBets).not.toBe(turnBets);
+    });
+
+    it('should fold weak hands more often on turn than on flop', () => {
+      // Given
+      const options: CpuStrategyOptions = { aggressiveness: 0.5 };
+      const rngValues = Array.from({ length: 100 }, (_, i) => i / 100);
+
+      // When
+      let flopFoldCount = 0;
+      let turnFoldCount = 0;
+      for (const v of rngValues) {
+        const flopDecider = createCpuDecider(options, createFixedRng(v));
+        const flopState = createGameState({
+          cpuHand: WEAK_HAND,
+          currentStreet: 'flop',
+        });
+        if (flopDecider(flopState) === 'fold') flopFoldCount++;
+
+        const turnDecider = createCpuDecider(options, createFixedRng(v));
+        const turnState = createGameState({
+          cpuHand: WEAK_HAND,
+          currentStreet: 'turn',
+        });
+        if (turnDecider(turnState) === 'fold') turnFoldCount++;
+      }
+
+      // Then
+      expect(turnFoldCount).toBeGreaterThan(flopFoldCount);
+    });
+  });
+
   describe('rng injection', () => {
     it('should produce different results with different rng values', () => {
       // Given

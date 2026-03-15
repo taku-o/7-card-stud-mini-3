@@ -204,6 +204,109 @@ describe('createStatsTracker', () => {
     });
   });
 
+  describe('interleaved recordResult and getStats calls', () => {
+    it('should maintain correct state when getStats is called between recordResults', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When: recordResult → getStats → recordResult → getStats
+      tracker.recordResult(playerWin(40));
+      const stats1 = tracker.getStats();
+      tracker.recordResult(cpuWin(30));
+      const stats2 = tracker.getStats();
+      tracker.recordResult(playerWin(50));
+      const stats3 = tracker.getStats();
+
+      // Then
+      expect(stats1.gamesPlayed).toBe(1);
+      expect(stats1.wins).toBe(1);
+      expect(stats1.losses).toBe(0);
+
+      expect(stats2.gamesPlayed).toBe(2);
+      expect(stats2.wins).toBe(1);
+      expect(stats2.losses).toBe(1);
+
+      expect(stats3.gamesPlayed).toBe(3);
+      expect(stats3.wins).toBe(2);
+      expect(stats3.losses).toBe(1);
+      expect(stats3.winRate).toBeCloseTo(2 / 3);
+    });
+
+    it('should maintain accuracy across 100 rounds', () => {
+      // Given
+      const tracker = createStatsTracker();
+      let expectedWins = 0;
+      let expectedLosses = 0;
+
+      // When: 100ラウンド記録（偶数: player win, 奇数: cpu win）
+      for (let i = 0; i < 100; i++) {
+        if (i % 2 === 0) {
+          tracker.recordResult(playerWin(40));
+          expectedWins++;
+        } else {
+          tracker.recordResult(cpuWin(30));
+          expectedLosses++;
+        }
+      }
+      const stats = tracker.getStats();
+
+      // Then
+      expect(stats.gamesPlayed).toBe(100);
+      expect(stats.wins).toBe(expectedWins);
+      expect(stats.losses).toBe(expectedLosses);
+      expect(stats.winRate).toBeCloseTo(0.5);
+    });
+  });
+
+  describe('edge cases', () => {
+    it('should return winRate 0 when no games have been played (division safety)', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When
+      const stats = tracker.getStats();
+
+      // Then: 0ゲームでも winRate が 0（除算エラーにならない）
+      expect(stats.gamesPlayed).toBe(0);
+      expect(stats.winRate).toBe(0);
+      expect(Number.isFinite(stats.winRate)).toBe(true);
+    });
+
+    it('should track chipDelta accumulation indirectly through win/loss counts', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When: fold勝ち(CPU folded)とfold負け(Player folded)を正確に分類
+      tracker.recordResult(cpuFolded(20));
+      tracker.recordResult(playerFolded(10));
+      tracker.recordResult(cpuFolded(30));
+      const stats = tracker.getStats();
+
+      // Then
+      expect(stats.wins).toBe(2);
+      expect(stats.losses).toBe(1);
+      expect(stats.gamesPlayed).toBe(3);
+    });
+
+    it('should classify fold results correctly based on handDescription', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When: CPU folded = player win, Player folded = player loss
+      tracker.recordResult(cpuFolded(20));
+      const afterCpuFold = tracker.getStats();
+
+      tracker.recordResult(playerFolded(15));
+      const afterPlayerFold = tracker.getStats();
+
+      // Then
+      expect(afterCpuFold.wins).toBe(1);
+      expect(afterCpuFold.losses).toBe(0);
+      expect(afterPlayerFold.wins).toBe(1);
+      expect(afterPlayerFold.losses).toBe(1);
+    });
+  });
+
   describe('ResultRecorder compatibility', () => {
     it('should have recordResult conforming to ResultRecorder type', () => {
       // Given
