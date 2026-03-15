@@ -1,0 +1,32 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Claude Code
+.claude/worktrees/
+
+# Serena
+.serena/memories/
+.serena/cache/
+.serena/logs/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Misc
+.env
+.env.local
+
