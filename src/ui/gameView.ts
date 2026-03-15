@@ -97,16 +97,16 @@ export function createGameView(callbacks: ViewCallbacks): GameView {
   }
 
   function update(state: GameState, stats: Stats): void {
-    cpuArea.innerHTML = '';
+    cpuArea.replaceChildren();
     cpuArea.appendChild(renderHand(state.cpuHand, !state.isRoundEnded));
 
-    boardArea.innerHTML = '';
+    boardArea.replaceChildren();
     boardArea.appendChild(renderBoard(state.boardCards));
 
-    playerArea.innerHTML = '';
+    playerArea.replaceChildren();
     playerArea.appendChild(renderHand(state.playerHand, false));
 
-    infoArea.innerHTML = '';
+    infoArea.replaceChildren();
     const potEl = document.createElement('span');
     potEl.classList.add('pot');
     potEl.textContent = `Pot: ${state.pot}`;
@@ -138,12 +138,12 @@ export function createGameView(callbacks: ViewCallbacks): GameView {
 
   function updateStatsPanel(stats: Stats): void {
     if (stats.gamesPlayed > 0) {
-      statsPanel.innerHTML = '';
+      statsPanel.replaceChildren();
       const statsEl = document.createElement('span');
       statsEl.classList.add('stats');
       const winRatePercent = Math.round(stats.winRate * 100);
       statsEl.textContent =
-        `Games: ${stats.gamesPlayed} W: ${stats.wins} L: ${stats.losses} Rate: ${winRatePercent}%`;
+        `Games: ${stats.gamesPlayed} W: ${stats.wins} L: ${stats.losses} D: ${stats.draws} Rate: ${winRatePercent}%`;
       statsPanel.appendChild(statsEl);
       if (!statsPanel.parentElement) {
         container.appendChild(statsPanel);
@@ -185,12 +185,12 @@ export function createGameView(callbacks: ViewCallbacks): GameView {
     const indicator = document.createElement('div');
     indicator.classList.add('cpu-thinking');
     indicator.textContent = 'CPU thinking...';
-    messageArea.innerHTML = '';
+    messageArea.replaceChildren();
     messageArea.appendChild(indicator);
   }
 
   function showCpuAction(action: PlayerAction): void {
-    messageArea.innerHTML = '';
+    messageArea.replaceChildren();
     const el = document.createElement('div');
     el.classList.add('cpu-action');
     el.textContent = `CPU: ${action}`;
@@ -198,12 +198,15 @@ export function createGameView(callbacks: ViewCallbacks): GameView {
   }
 
   function showRoundResult(result: RoundResult): void {
-    messageArea.innerHTML = '';
+    messageArea.replaceChildren();
     const el = document.createElement('div');
     el.classList.add('round-result');
 
     if (result.winner === 'fold') {
       el.textContent = `${result.handDescription} - ${result.chipDelta} chips`;
+    } else if (result.winner === 'draw') {
+      el.textContent =
+        `Draw - ${result.handDescription} - ${result.chipDelta} chips`;
     } else {
       const winnerLabel =
         result.winner === 'player' ? 'Player wins' : 'CPU wins';

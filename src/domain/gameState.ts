@@ -5,7 +5,7 @@ export type Street = 'preflop' | 'flop' | 'turn' | 'river' | 'showdown';
 export type PlayerAction = 'bet' | 'call' | 'fold';
 
 export type RoundResult = {
-  readonly winner: 'player' | 'cpu' | 'fold';
+  readonly winner: 'player' | 'cpu' | 'fold' | 'draw';
   readonly handDescription: string;
   readonly chipDelta: number;
 };

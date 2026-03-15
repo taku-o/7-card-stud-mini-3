@@ -55,6 +55,7 @@ function createTestStats(overrides: Partial<Stats> = {}): Stats {
     gamesPlayed: 0,
     wins: 0,
     losses: 0,
+    draws: 0,
     winRate: 0,
     ...overrides,
   };

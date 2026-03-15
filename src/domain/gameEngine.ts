@@ -97,11 +97,13 @@ function resolveShowdown(
   const cpuBest = findBestHand(cpuCards);
   const comparison = compare(playerBest.cards, cpuBest.cards);
 
-  const winner: 'player' | 'cpu' = comparison >= 0 ? 'player' : 'cpu';
-  const winnerHand = winner === 'player' ? playerBest : cpuBest;
+  const winner: 'player' | 'cpu' | 'draw' =
+    comparison > 0 ? 'player' : comparison < 0 ? 'cpu' : 'draw';
+  const handDescription =
+    winner === 'cpu' ? cpuBest.description : playerBest.description;
   const roundResult: RoundResult = {
     winner,
-    handDescription: winnerHand.description,
+    handDescription,
     chipDelta: state.pot,
   };
   config.resultRecorder(roundResult);

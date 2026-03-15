@@ -47,6 +47,8 @@ takt --task "/kiro:spec-impl 8-card-stud-webapp 7"
 
 takt --task "/kiro:spec-impl 8-card-stud-webapp 8"
 
+/commit-commands:commit-push-pr
+/review 1
 
 
 

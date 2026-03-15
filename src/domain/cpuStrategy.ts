@@ -80,13 +80,17 @@ export function createCpuDecider(
   }
 
   return (state: GameState): PlayerAction => {
+    if (state.currentStreet === 'showdown') {
+      throw new Error('CPU decider must not be called during showdown');
+    }
+
     const allCards = [...state.cpuHand, ...state.boardCards];
     const handResult = findBestHand(allCards);
     const strength = computeStrength(handResult.rankValue);
     const { betProb, foldProb } = computeProbabilities(
       strength,
       options.aggressiveness,
-      state.currentStreet as ActionStreet,
+      state.currentStreet,
     );
     return selectAction(betProb, foldProb, rng());
   };

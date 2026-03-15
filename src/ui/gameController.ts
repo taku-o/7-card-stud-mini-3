@@ -25,12 +25,19 @@ function createNextRoundConfig(
 
   const playerWon = isPlayerWin(roundResult);
   const potWon = roundResult.chipDelta;
-  const playerStack = playerWon
-    ? state.playerStack + potWon
-    : state.playerStack;
-  const cpuStack = playerWon
-    ? state.cpuStack
-    : state.cpuStack + potWon;
+
+  let playerStack: number;
+  let cpuStack: number;
+  if (roundResult.winner === 'draw') {
+    playerStack = state.playerStack + Math.ceil(potWon / 2);
+    cpuStack = state.cpuStack + Math.floor(potWon / 2);
+  } else if (playerWon) {
+    playerStack = state.playerStack + potWon;
+    cpuStack = state.cpuStack;
+  } else {
+    playerStack = state.playerStack;
+    cpuStack = state.cpuStack + potWon;
+  }
 
   return {
     ...config,

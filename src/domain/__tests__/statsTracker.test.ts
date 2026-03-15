@@ -34,6 +34,14 @@ function cpuFolded(chipDelta: number): RoundResult {
   };
 }
 
+function drawResult(chipDelta: number): RoundResult {
+  return {
+    winner: 'draw',
+    handDescription: 'Two Pair',
+    chipDelta,
+  };
+}
+
 describe('createStatsTracker', () => {
   describe('initial state', () => {
     it('should return zero stats when no results recorded', () => {
@@ -47,6 +55,7 @@ describe('createStatsTracker', () => {
       expect(stats.gamesPlayed).toBe(0);
       expect(stats.wins).toBe(0);
       expect(stats.losses).toBe(0);
+      expect(stats.draws).toBe(0);
       expect(stats.winRate).toBe(0);
     });
   });
@@ -255,6 +264,56 @@ describe('createStatsTracker', () => {
       expect(stats.wins).toBe(expectedWins);
       expect(stats.losses).toBe(expectedLosses);
       expect(stats.winRate).toBeCloseTo(0.5);
+    });
+  });
+
+  describe('recording draws', () => {
+    it('should count a draw as neither win nor loss', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When
+      tracker.recordResult(drawResult(40));
+      const stats = tracker.getStats();
+
+      // Then
+      expect(stats.gamesPlayed).toBe(1);
+      expect(stats.wins).toBe(0);
+      expect(stats.losses).toBe(0);
+      expect(stats.draws).toBe(1);
+    });
+
+    it('should not affect win rate when only draws are recorded', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When
+      tracker.recordResult(drawResult(40));
+      tracker.recordResult(drawResult(60));
+      const stats = tracker.getStats();
+
+      // Then
+      expect(stats.gamesPlayed).toBe(2);
+      expect(stats.draws).toBe(2);
+      expect(stats.winRate).toBe(0);
+    });
+
+    it('should calculate win rate correctly with wins, losses, and draws', () => {
+      // Given
+      const tracker = createStatsTracker();
+
+      // When
+      tracker.recordResult(playerWin(40));
+      tracker.recordResult(cpuWin(30));
+      tracker.recordResult(drawResult(50));
+      const stats = tracker.getStats();
+
+      // Then
+      expect(stats.gamesPlayed).toBe(3);
+      expect(stats.wins).toBe(1);
+      expect(stats.losses).toBe(1);
+      expect(stats.draws).toBe(1);
+      expect(stats.winRate).toBeCloseTo(1 / 3);
     });
   });
 
